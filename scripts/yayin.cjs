@@ -1,14 +1,14 @@
-// İki adres de aynı Expo uygulamasını açar. Ekranı Expo Router seçer.
+// Tüm adresler de aynı Expo uygulamasını açar. Ekranı Expo Router seçer.
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const base = require('../app.json').expo.experiments.baseUrl + '/';
 process.chdir('dist');
 const html = fs.readFileSync('index.html','utf8').replace('<head>', '<head>\n    <base href="'+base+'">');
-for (const name of ['index.html','explore.html','404.html']) fs.writeFileSync(name,html);
+for (const name of ['index.html','explore.html','ders.html','404.html']) fs.writeFileSync(name,html);
 
 // Expo her derlemede farklı isimli JS dosyaları üretebilir.
 const files = fs.readdirSync('.', {recursive:true}).filter(f =>
-  fs.statSync(f).isFile() && !['sw.js','404.html','explore.html'].includes(f) && !f.endsWith('.map')
+  fs.statSync(f).isFile() && !['sw.js','404.html','explore.html','ders.html'].includes(f) && !f.endsWith('.map')
 ).sort();
 const hash = crypto.createHash('sha256');
 for (const file of [...files,'sw.js']) hash.update(file).update(fs.readFileSync(file));

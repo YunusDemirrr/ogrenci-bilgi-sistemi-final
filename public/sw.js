@@ -6,7 +6,7 @@ const root = self.registration.scope;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    // İki ekran için gerekli HTML, JS ve CSS dosyalarını sakla.
+    // Üç ekran için gerekli HTML, JS ve CSS dosyalarını sakla.
     // Expo'nun isteğe bağlı görselleri kurulumu engellemesin.
     const core = files.filter(file => /\.(js|css)$/i.test(file));
     const urls = [root, ...core.map(file => new URL(file, root).href)];
@@ -34,7 +34,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     const path = request.url.slice(root.length).split('?')[0];
-    const page = request.mode === 'navigate' && ['', 'index.html','explore','explore/','explore.html'].includes(path);
+    const page = request.mode === 'navigate' && ['', 'index.html','explore','explore/','explore.html','ders','ders/','ders.html'].includes(path);
     const hit = await cache.match(page ? root : request, {ignoreSearch:true});
     return hit || fetch(request);
   })());

@@ -1,171 +1,101 @@
-import DersKart from '@/components/DersKart';
-import { useTema } from '@/context/TemaContext';
-import dersVerileri from '@/data/dersler.json';
-import { useState } from 'react';
-import { Button, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
-
-type Ders = {
-  ad: string;
-  kredi?: number;
-};
+import { router } from "expo-router";
+import { useState } from "react";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTema } from "@/context/TemaContext";
+import { useDersler } from "@/context/DersContext";
+import { DersFormu } from "@/components/DersFormu";
+import { Buton, s, Ust } from "@/components/Arayuz";
 
 export default function Derslerim() {
-
   const { anaRenk, arkaPlan } = useTema();
-
-  const [goster, setGoster] = useState(true);
-  const [arama, setArama] = useState('');
-  const [yeniDers, setYeniDers] = useState('');
-  const [yeniKredi, setYeniKredi] = useState('');
-  const [hata, setHata] = useState('');
-
-  const [dersler, setDersler] = useState<Ders[]>(dersVerileri);
-
-  function dersEkle() {
-
-    if (yeniDers.trim() === '') {
-      setHata('Ders adı boş bırakılamaz.');
-      return;
-    }
-
-    const krediDegeri = Number(yeniKredi);
-
-    if (yeniKredi.trim() !== '' &&
-        (!/^\d+$/.test(yeniKredi.trim()) ||
-         !Number.isSafeInteger(krediDegeri) ||
-         krediDegeri <= 0)) {
-
-      setHata('Kredi pozitif bir tam sayı olmalıdır.');
-      return;
-    }
-
-    if (dersler.some(ders =>
-      ders.ad.toLocaleLowerCase('tr-TR') ===
-      yeniDers.trim().toLocaleLowerCase('tr-TR')
-    )) {
-      setHata('Bu ders zaten kayıtlı.');
-      return;
-    }
-
-    setDersler([
-      ...dersler,
-      {
-        ad: yeniDers.trim(),
-        kredi: yeniKredi.trim() === ''
-          ? undefined
-          : krediDegeri
-      }
-    ]);
-
-    setYeniDers('');
-    setYeniKredi('');
-    setHata('');
-  }
-
-  const filtrelenenDersler = dersler.filter(ders =>
-    ders.ad.toLocaleLowerCase('tr-TR').includes(
-      arama.toLocaleLowerCase('tr-TR')
-    )
+  const { dersler, mesaj, bildir } = useDersler();
+  const [arama, ara] = useState("");
+  const [ekle, ac] = useState(false);
+  const sonuc = dersler.filter((x) =>
+    x.ad
+      .toLocaleLowerCase("tr-TR")
+      .includes(arama.trim().toLocaleLowerCase("tr-TR")),
   );
-
   return (
-    <ScrollView
-      style={{ backgroundColor: arkaPlan }}
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
-    >
-
-      <Text style={[styles.baslik, { color: anaRenk }]}>
-        Derslerim
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Yeni ders adı..."
-        placeholderTextColor="#777777"
-        value={yeniDers}
-        onChangeText={setYeniDers}
+    <SafeAreaView style={{ flex: 1, backgroundColor: arkaPlan }}>
+      <FlatList
+        data={sonuc}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={s.sayfa}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View style={{ gap: 14 }}>
+            <Ust ad="Derslerim" geri="/" />
+            <Buton
+              yazi={ekle ? "Vazgeç" : "+  Ders ekle"}
+              bas={() => {
+                ac(!ekle);
+                bildir("");
+              }}
+            />
+            {ekle ? (
+              <DersFormu
+                bitir={() => {
+                  ac(false);
+                  ara("");
+                }}
+              />
+            ) : null}
+            {mesaj ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[s.alt, { color: anaRenk }]}
+              >
+                {mesaj}
+              </Text>
+            ) : null}
+            <TextInput
+              accessibilityLabel="Ders ara"
+              style={s.alan}
+              value={arama}
+              onChangeText={ara}
+              placeholder="Ders adıyla ara"
+              placeholderTextColor="#62718a"
+            />
+            <Text style={s.not}>
+              {sonuc.length} ders · Düzenlemek için bir ders seçin.
+            </Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <Text style={s.alt}>
+            {dersler.length
+              ? "Aramanızla eşleşen ders yok."
+              : "Henüz ders yok. Ders ekle ile başlayın."}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              ac(false);
+              ara("");
+              bildir("");
+              router.push({ pathname: "/ders", params: { id: item.id } });
+            }}
+            style={({ pressed }) => [
+              s.kart,
+              s.satir,
+              {
+                borderLeftWidth: 5,
+                borderLeftColor: anaRenk,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+          >
+            <Text style={[s.alt, { flex: 1 }]}>{item.ad}</Text>
+            <Text style={[s.etiket, { color: anaRenk }]}>
+              {item.kredi} KREDİ ›
+            </Text>
+          </Pressable>
+        )}
       />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Kredi değeri..."
-        placeholderTextColor="#777777"
-        keyboardType="numeric"
-        value={yeniKredi}
-        onChangeText={setYeniKredi}
-      />
-
-      <Button
-        title="Ders Ekle"
-        color={anaRenk}
-        onPress={dersEkle}
-      />
-
-      {hata !== '' && (
-        <Text style={styles.hata}>{hata}</Text>
-      )}
-
-      <TextInput
-        style={styles.input}
-        placeholder="Ders ara..."
-        placeholderTextColor="#777777"
-        value={arama}
-        onChangeText={setArama}
-      />
-
-      <Button
-        title={goster ? 'Dersleri Gizle' : 'Dersleri Göster'}
-        color={anaRenk}
-        onPress={() => setGoster(!goster)}
-      />
-
-      {goster && filtrelenenDersler.map(ders => (
-        <DersKart
-          key={ders.ad}
-          dersAdi={ders.ad}
-          kredi={ders.kredi}
-        />
-      ))}
-
-      {goster && filtrelenenDersler.length === 0 && (
-        <Text style={{ color: anaRenk }}>
-          Ders bulunamadı.
-        </Text>
-      )}
-
-      <Text style={{ color: anaRenk }}>
-        Toplam ders: {dersler.length}
-      </Text>
-
-    </ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    width: '100%', maxWidth: 640, alignSelf: 'center',
-    padding: 25,
-    justifyContent: 'center'
-  },
-  baslik: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 25
-  },
-  input: {
-    backgroundColor: 'white',
-    color: 'black',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 15,
-    marginTop: 15,
-    fontSize: 16
-  },
-  hata: {
-    color: 'red',
-    fontSize: 16,
-    marginTop: 10
-  }
-});

@@ -1,27 +1,32 @@
 # Öğrenci Bilgi Sistemi
 
-Expo SDK 58 ve React Native ile hazırlanmış ders listesi uygulaması. Ana sayfada adınızı girip karşılama mesajını görebilir, tema rengini değiştirebilirsiniz. Derslerim ekranında ders ekleyebilir, adla arayabilir ve listeyi gizleyebilirsiniz. Ad girişi kullanıcı doğrulaması yapmaz.
+Dersleri ve toplam krediyi takip etmek için geliştirilen Expo SDK 58 uygulaması. Asenkron ödevdeki iki ekran temel alındı. Final sürümünde ders yönetimi, kredi özeti ve kalıcı kayıt eklendi.
 
-İlk dersler src/data/dersler.json dosyasından gelir. Yeni dersler oturum boyunca bellekte tutulur. Yenileme sırasında liste başlangıç hâline döner. Çevrimdışı destek uygulama dosyalarını saklar.
+[GitHub Pages yayın adresi](https://yunusdemirrr.github.io/ogrenci-bilgi-sistemi-final/)
 
-## Çalıştırma
+## Kullanım
 
-Node.js ve Git kurulu olmalıdır. Proje klasöründe aşağıdaki komutları çalıştırın.
+Derslerim → Ders ekle ile ders adı ve pozitif tam sayı olarak kredi girin. Düzenlemek için ders kartına dokunun. Silme için ikinci bir onay gerekir. Ana sayfa toplamları listedeki tüm derslerden hesaplar.
+
+| Dönem özeti | Derslerim | Ders detayı |
+| --- | --- | --- |
+| ![Dönem özeti](docs/ana.png) | ![Derslerim](docs/liste.png) | ![Dersi düzenleme](docs/detay.png) |
+
+## Yapı
+
+- React Native ve TypeScript ile yazılan üç ekran Expo Router Stack ile bağlanır. Ders kimliği /ders?id=... adresinde taşınır.
+- Seçmeli özellik olarak Context ile ders listesi ve tema ekranlar arasında paylaşılır.
+- FlatList arama sonuçlarını gösterir. Ekleme ve düzenleme aynı formu kullanır.
+- AsyncStorage yalnızca dersleri aynı cihaz ve tarayıcı profilinde saklar. İlk açılışta dört örnek ders yüklenir. Kayıtlı boş liste korunur. Gizli pencere kapanınca veriler kaybolabilir.
+- Karşılama adı ve tema seçimi geçicidir. Öğrenci hesabı veya sunucuya veri aktarımı yoktur.
+
+## Kurulum
+
+Node.js 24 ve npm bulunan bilgisayarda proje klasöründen çalıştırın.
 
 ```sh
 npm ci
-npm run web
+npx expo start
 ```
 
-Expo Go için `npm start` kullanın. Kod denetimleri için `npm run lint` ve `npx tsc --noEmit` çalıştırın.
-
-## GitHub Pages
-
-Depo adı `ogrenci-bilgi-sistemi` olmalıdır. Ana kaynak dalını GitHub’a gönderdikten sonra `npm run deploy` çalıştırın. Pages kaynağı olarak gh-pages dalının kökünü seçin.
-
-- app.json içindeki baseUrl, GitHub Pages alt dizinini belirler.
-- public/manifest.json uygulamanın adını, simgelerini ve kendi penceresinde açılmasını tanımlar.
-- scripts/yayin.cjs web çıktısını yayına hazırlar. Derslerim adresi için explore.html oluşturur ve önbelleğe girecek dosyaları listeler.
-- public/sw.js ilk başarılı kurulumda dosyaları saklar. Yeni sürüm etkinleştiğinde bu uygulamanın eski önbelleğini kaldırır.
-
-İlk ziyaret internet bağlantısı gerektirir. Çevrimdışı açılışı yayımlanan adreste test edin.
+Tarayıcı için terminalde w tuşuna basın. Web denetimi için npm run lint, npx tsc --noEmit ve npm run predeploy çalıştırın. GitHub Pages yayını için doğru depoyu git remote -v ile kontrol ettikten sonra npm run deploy kullanın. Kaynak gh-pages dalının köküdür. İlk çevrimdışı testten önce yayın sürümünün çevrimiçi açılıp service worker kurulumunun bitmesi gerekir.

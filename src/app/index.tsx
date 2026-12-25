@@ -1,104 +1,72 @@
+import { router } from "expo-router";
+import { ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useState } from "react";
+import { useTema } from "@/context/TemaContext";
+import { useDersler } from "@/context/DersContext";
+import { Buton, s, Ust } from "@/components/Arayuz";
 
-import { router } from 'expo-router';
-import { useState } from 'react';
-
-import TemaButon from '@/components/TemaButon';
-import { useTema } from '@/context/TemaContext';
-
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View
-} from 'react-native';
-
-export default function HomeScreen() {
-  const [ad, setAd] = useState('');
-  const [mesaj, setMesaj] = useState('');
-
-  const { anaRenk, arkaPlan, temaDegistir } = useTema();
-
-  function girisYap() {
-    if (ad.trim() === '') {
-      setMesaj('Lütfen adınızı giriniz.');
-    } else {
-      setMesaj('Hoş geldin, ' + ad + '!');
-    }
+export default function Ana() {
+  const { anaRenk, arkaPlan } = useTema();
+  const { dersler, bildir } = useDersler();
+  const [ad, ata] = useState("");
+  const [isim, onayla] = useState("");
+  const [hata, uyar] = useState(false);
+  const toplam = dersler.reduce((sum, x) => sum + x.kredi, 0);
+  function selamla() {
+    uyar(!ad.trim());
+    onayla(ad.trim());
   }
-
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: arkaPlan }
-      ]}
-    >
-
-      <Text style={[styles.baslik, { color: anaRenk }]}>
-        Öğrenci Bilgi Sistemi
-      </Text>
-
-      <Text style={styles.aciklama}>
-        Lütfen adınızı giriniz.
-      </Text>
-
-      <TextInput
-        style={styles.kutu}
-        placeholder="Adınızı yazın"
-        value={ad}
-        onChangeText={setAd}
-      />
-
-      <TemaButon
-        baslik="Adımı Onayla"
-        onPress={girisYap}
-      />
-
-      <Text style={[styles.mesaj, { color: anaRenk }]}>
-        {mesaj}
-      </Text>
-
-      <TemaButon
-        baslik="Derslerim"
-        onPress={() => router.push('/explore')}
-      />
-
-      <TemaButon
-        baslik="Temayı Değiştir"
-        onPress={temaDegistir}
-        butonTipi="ozel"
-      />
-
-    </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: arkaPlan }}>
+      <ScrollView
+        contentContainerStyle={s.sayfa}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Ust ad={isim ? "Merhaba, " + isim : "Dönem özeti"} />
+        <View
+          style={[s.kart, { backgroundColor: anaRenk, padding: 24, gap: 22 }]}
+        >
+          <View style={s.satir}>
+            <View>
+              <Text style={s.beyaz}>Kayıtlı ders</Text>
+              <Text style={s.sayi}>{dersler.length}</Text>
+            </View>
+            <View>
+              <Text style={s.beyaz}>Toplam kredi</Text>
+              <Text style={s.sayi}>{toplam}</Text>
+            </View>
+          </View>
+          <Buton
+            tur="ikincil"
+            yazi="Derslerim  →"
+            bas={() => {
+              bildir("");
+              router.push("/explore");
+            }}
+          />
+        </View>
+        <View style={s.kart}>
+          <Text style={s.alt}>Karşılama adı</Text>
+          <TextInput
+            accessibilityLabel="Adınız"
+            placeholder="Adınız (isteğe bağlı)"
+            placeholderTextColor="#62718a"
+            value={ad}
+            onChangeText={ata}
+            style={s.alan}
+            onSubmitEditing={selamla}
+          />
+          {hata ? (
+            <Text style={s.hata}>Onaylamak için adınızı girin.</Text>
+          ) : null}
+          <Buton yazi="Adımı onayla" bas={selamla} />
+        </View>
+        <Text style={s.not}>
+          Dersler bu cihazda saklanır. Tarayıcı verilerini temizlerseniz
+          kayıtlarınız silinir.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    width: '100%', maxWidth: 640, alignSelf: 'center',
-    padding: 25,
-    justifyContent: 'center'
-  },
-  baslik: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 20
-  },
-  aciklama: {
-    fontSize: 17,
-    marginBottom: 15
-  },
-  kutu: {
-    backgroundColor: 'white',
-    borderWidth: 1,
-    borderColor: '#cccccc',
-    padding: 15,
-    borderRadius: 8,
-    marginBottom: 20
-  },
-  mesaj: {
-    marginBottom: 20,
-    fontSize: 18
-  }
-});

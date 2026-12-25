@@ -1,27 +1,20 @@
+import { Stack } from "expo-router";
+import { TemaSaglayici } from "@/context/TemaContext";
+import { DersSaglayici } from "@/context/DersContext";
 
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
-
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-// Ortak tema dosyamızı ekledik
-import { TemaSaglayici } from '@/context/TemaContext';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+export default function Layout() {
   return (
     <TemaSaglayici>
-      <ThemeProvider
-        value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-      >
-        <AnimatedSplashOverlay />
-        <AppTabs />
-      </ThemeProvider>
+      <DersSaglayici>
+        <Stack screenOptions={{ headerShown: false, animation: "none" }}>
+          <Stack.Screen
+            name="index"
+            options={{ title: "Öğrenci Bilgi Sistemi" }}
+          />
+          <Stack.Screen name="explore" options={{ title: "Derslerim" }} />
+          <Stack.Screen name="ders" options={{ title: "Ders detayı" }} />
+        </Stack>
+      </DersSaglayici>
     </TemaSaglayici>
   );
 }
