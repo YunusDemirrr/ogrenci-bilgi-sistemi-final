@@ -1,5 +1,5 @@
 // Sürüm ve liste, yayın derlemesinden sonra scripts/yayin.cjs ile doldurulur.
-const prefix = 'ogrenci-bilgi-sistemi-';
+const prefix = 'obs-final-';
 const cacheName = prefix + 'DEV_VERSION';
 const files = [/*DOSYALAR*/];
 const root = self.registration.scope;
